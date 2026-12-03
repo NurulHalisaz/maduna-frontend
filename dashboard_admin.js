@@ -63,16 +63,20 @@ async function loadOrders() {
             totalOrdersEl.textContent = orders.length;
         }
 
-        // Hitung Pendapatan
+        // Hitung Pendapatan: hanya pesanan berstatus selesai
+        const completedOrders = orders.filter(order =>
+            (order.status || "").toLowerCase() === "selesai"
+        );
+        
         let totalRevenue = 0;
-        orders.forEach(order => {
+        
+        completedOrders.forEach(order => {
             totalRevenue += Number(order.total_price || 0);
         });
-
+        
         if (totalRevenueEl) {
             totalRevenueEl.textContent = "Rp " + totalRevenue.toLocaleString("id-ID");
         }
-
         // Update tabel 5 pesanan terbaru (Aktivitas Terbaru)
         if (table) {
             table.innerHTML = "";
@@ -130,11 +134,21 @@ async function loadOrders() {
                     statusCounts[order.status] = 1;
                 }
 
-                if(order.order_date) {
-                    let date = new Date(order.order_date).toLocaleDateString('id-ID', { month: 'short', day: 'numeric' });
-                    if(!salesByDate[date]) salesByDate[date] = 0;
-                    salesByDate[date] += Number(order.total_price || 0);
+              // Grafik hanya menghitung pesanan yang selesai
+            if (
+                order.status === "selesai" &&
+                order.order_date
+            ) {
+                let date = new Date(order.order_date).toLocaleDateString("id-ID", {
+                    month: "short",
+                    day: "numeric"
+                });
+            
+                if (!salesByDate[date]) {
+                    salesByDate[date] = 0;
                 }
+            
+                salesByDate[date] += Number(order.total_price || 0);
             });
 
             // Render Sales Chart (destroy previous instance if exists)
