@@ -149,6 +149,7 @@ async function loadOrders() {
                 }
             
                 salesByDate[date] += Number(order.total_price || 0);
+                }
             });
 
             // Render Sales Chart (destroy previous instance if exists)
